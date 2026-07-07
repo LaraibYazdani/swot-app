@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team SWOT board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#20241f;
+    --paper:#f6f4ee;
+    --card:#ffffff;
+    --line:#dedad0;
+    --muted:#75786f;
+
+    --s-bg:#eaf3de; --s-line:#97c459; --s-text:#27500a;
+    --w-bg:#fcebeb; --w-line:#f09595; --w-text:#791f1f;
+    --o-bg:#e6f1fb; --o-line:#85b7eb; --o-text:#0c447c;
+    --t-bg:#faeeda; --t-line:#ef9f27; --t-text:#633806;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{
+    padding:2rem 2rem 1.25rem;
+    max-width:1200px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .titleblock{flex:1; min-width:240px;}
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,4vw,42px);
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:#5DCAA5;
+    display:inline-block;
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .joincard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .joincard #qr{
+    width:104px; height:104px;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff;
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .joincard .jc-text{max-width:170px;}
+  .joincard .jc-label{
+    font-size:13px;
+    font-weight:600;
+    margin:0 0 3px;
+  }
+  .joincard .jc-url{
+    font-size:12px;
+    color:var(--muted);
+    word-break:break-all;
+    margin:0;
+  }
+  .namebar{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 2rem 1.5rem;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .namebar label{font-size:14px; color:var(--muted);}
+  .namebar input{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+    width:200px;
+  }
+  .namebar input:focus{outline:2px solid #85b7eb; outline-offset:1px;}
+  main{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 2rem 3rem;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  @media (max-width:720px){
+    main{grid-template-columns:1fr;}
+    header{padding:1.5rem 1.25rem .75rem;}
+    .namebar{padding:0 1.25rem 1.25rem;}
+    main{padding:0 1.25rem 2rem;}
+  }
+  .quad{
+    border-radius:14px;
+    padding:1.5rem;
+    display:flex;
+    flex-direction:column;
+    min-height:260px;
+  }
+  .quad-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .quad-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+  }
+  .quad-count{
+    font-size:13px;
+    font-weight:500;
+    opacity:.65;
+  }
+  .items{
+    list-style:none;
+    margin:0 0 12px;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    flex:1;
+  }
+  .item{
+    background:var(--card);
+    border-radius:10px;
+    padding:11px 13px;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-size:16px;
+    line-height:1.45;
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .item .txt{flex:1; word-break:break-word;}
+  .item .who{
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:2px;
+    font-weight:500;
+  }
+  .item button{
+    background:none;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    padding:2px 4px;
+    border-radius:4px;
+    flex-shrink:0;
+  }
+  .item button:hover{background:rgba(0,0,0,.06);}
+  .empty{
+    font-size:14px;
+    color:var(--muted);
+    font-style:italic;
+    padding:6px 2px;
+  }
+  form.add{
+    display:flex;
+    gap:8px;
+  }
+  form.add input{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    padding:10px 12px;
+    border-radius:9px;
+    border:1px solid rgba(0,0,0,.12);
+    background:rgba(255,255,255,.7);
+    color:var(--ink);
+  }
+  form.add input:focus{outline:2px solid rgba(0,0,0,.25); outline-offset:1px;}
+  form.add button{
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:14px;
+    padding:0 16px;
+    border-radius:9px;
+    border:1px solid rgba(0,0,0,.15);
+    background:rgba(255,255,255,.85);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  form.add button:hover{background:#fff;}
+
+  .quad.s{background:var(--s-bg); border:1px solid var(--s-line);}
+  .quad.s .quad-title,.quad.s .txt{color:var(--s-text);}
+  .quad.w{background:var(--w-bg); border:1px solid var(--w-line);}
+  .quad.w .quad-title,.quad.w .txt{color:var(--w-text);}
+  .quad.o{background:var(--o-bg); border:1px solid var(--o-line);}
+  .quad.o .quad-title,.quad.o .txt{color:var(--o-text);}
+  .quad.t{background:var(--t-bg); border:1px solid var(--t-line);}
+  .quad.t .quad-title,.quad.t .txt{color:var(--t-text);}
+
+  footer{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 2rem 2.5rem;
+    display:flex;
+    justify-content:flex-end;
+  }
+  @media (max-width:720px){footer{padding:0 1.25rem 2rem;}}
+  footer button{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    color:var(--muted);
+    background:none;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 14px;
+    cursor:pointer;
+  }
+  footer button:hover{background:rgba(0,0,0,.04);}
+  .sr-only{
+    position:absolute; width:1px; height:1px;
+    padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Live shared SWOT analysis board. Team members can add strengths, weaknesses, opportunities, and threats from their own devices, and all changes sync live.</h2>
+
+<header>
+  <div class="titleblock">
+    <h1>Team SWOT board</h1>
+    <div class="sub"><span class="dot" aria-hidden="true"></span>Live &middot; scan the code or use this link on any device</div>
+  </div>
+  <div class="joincard">
+    <div id="qr"></div>
+    <div class="jc-text">
+      <p class="jc-label">Scan to join</p>
+      <p class="jc-url" id="jc-url"></p>
+    </div>
+  </div>
+</header>
+
+<div class="namebar">
+  <label for="name-input">Your name (optional)</label>
+  <input id="name-input" type="text" placeholder="e.g. Priya" maxlength="24" />
+</div>
+
+<main id="board">
+  <div class="quad s" data-key="s">
+    <div class="quad-head"><span class="quad-title">Strengths</span><span class="quad-count">0</span></div>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add a strength..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+
+  <div class="quad w" data-key="w">
+    <div class="quad-head"><span class="quad-title">Weaknesses</span><span class="quad-count">0</span></div>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add a weakness..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+
+  <div class="quad o" data-key="o">
+    <div class="quad-head"><span class="quad-title">Opportunities</span><span class="quad-count">0</span></div>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add an opportunity..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+
+  <div class="quad t" data-key="t">
+    <div class="quad-head"><span class="quad-title">Threats</span><span class="quad-count">0</span></div>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add a threat..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+</main>
+
+<footer>
+  <button id="clear-btn">Clear entire board</button>
+</footer>
+
+<script>
+let dirtySince = 0;
+
+async function loadBoard(){
+  const res = await fetch('/api/board');
+  return res.json();
+}
+
+async function addItem(key, text, who){
+  const res = await fetch('/api/board/item', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key, text, who })
+  });
+  return res.json();
+}
+
+async function deleteItem(key, id){
+  const res = await fetch(`/api/board/item/${key}/${id}`, { method: 'DELETE' });
+  return res.json();
+}
+
+async function clearBoard(){
+  const res = await fetch('/api/board/clear', { method: 'POST' });
+  return res.json();
+}
+
+function render(state){
+  document.querySelectorAll('.quad').forEach(quad => {
+    const key = quad.dataset.key;
+    const list = quad.querySelector('.items');
+    const countEl = quad.querySelector('.quad-count');
+    const items = state[key] || [];
+    countEl.textContent = items.length;
+    list.innerHTML = '';
+    if(items.length === 0){
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.textContent = 'Nothing yet';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'item';
+      const txt = document.createElement('div');
+      txt.className = 'txt';
+      txt.textContent = item.text;
+      if(item.who){
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = item.who;
+        txt.appendChild(who);
+      }
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.setAttribute('aria-label', 'Remove item');
+      del.onclick = async () => {
+        const fresh = await deleteItem(key, item.id);
+        render(fresh);
+      };
+      li.appendChild(txt);
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  });
+}
+
+async function refresh(){
+  if(Date.now() - dirtySince < 1200) return;
+  try{
+    const state = await loadBoard();
+    render(state);
+  }catch(e){
+    console.error('Refresh failed', e);
+  }
+}
+
+document.querySelectorAll('.quad').forEach(quad => {
+  const key = quad.dataset.key;
+  const form = quad.querySelector('form.add');
+  const input = form.querySelector('input');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if(!val) return;
+    input.value = '';
+    dirtySince = Date.now();
+    const who = document.getElementById('name-input').value.trim();
+    try{
+      const fresh = await addItem(key, val, who);
+      render(fresh);
+    }catch(err){
+      console.error('Add failed', err);
+    }
+    input.focus();
+  });
+});
+
+document.getElementById('clear-btn').addEventListener('click', async () => {
+  if(!confirm('Clear every item from the board for everyone?')) return;
+  dirtySince = Date.now();
+  const fresh = await clearBoard();
+  render(fresh);
+});
+
+function initQR(){
+  const url = window.location.href;
+  document.getElementById('jc-url').textContent = url;
+  try{
+    new QRCode(document.getElementById('qr'), {
+      text: url,
+      width: 96,
+      height: 96,
+      colorDark: '#20241f',
+      colorLight: '#ffffff'
+    });
+  }catch(e){
+    console.error('QR generation failed', e);
+  }
+}
+initQR();
+refresh();
+setInterval(refresh, 2000);
+</script>
+
+</body>
+</html>
