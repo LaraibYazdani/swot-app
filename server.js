@@ -66,6 +66,6 @@ app.post('/api/board/clear', (req, res) => {
   res.json(board);
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`SWOT board running on port ${PORT}`);
 });
