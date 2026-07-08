@@ -9,7 +9,8 @@ const DATA_FILE = path.join(__dirname, 'data.json');
 // Each board has its own id and its own set of valid quadrant/category keys.
 const BOARD_SCHEMAS = {
   swot: ['s', 'w', 'o', 't'],
-  visioning1: ['horizon', 'expect', 'tech', 'disappear', 'skills']
+  visioning1: ['horizon', 'expect', 'tech', 'disappear', 'skills'],
+  visioning3: ['start', 'stop', 'continue']
 };
 
 function emptyBoard(boardId) {
@@ -40,6 +41,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/visioning1', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'visioning1.html'));
+});
+
+app.get('/visioning3', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'visioning3.html'));
 });
 
 function requireBoard(req, res, next) {
