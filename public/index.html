@@ -254,6 +254,26 @@
     cursor:pointer;
   }
   footer button:hover{background:rgba(0,0,0,.04);}
+  .pagenav{
+    max-width:1200px;
+    margin:0 auto;
+    padding:1rem 2rem 0;
+    display:flex;
+    gap:16px;
+    font-size:13px;
+  }
+  @media (max-width:720px){.pagenav{padding:1rem 1.25rem 0;}}
+  .pagenav a{
+    color:var(--muted);
+    text-decoration:none;
+    padding-bottom:2px;
+  }
+  .pagenav a.active{
+    color:var(--ink);
+    font-weight:600;
+    border-bottom:2px solid var(--ink);
+  }
+  .pagenav a:hover{color:var(--ink);}
   .sr-only{
     position:absolute; width:1px; height:1px;
     padding:0; margin:-1px; overflow:hidden;
@@ -264,6 +284,11 @@
 <body>
 
 <h2 class="sr-only">Live shared SWOT analysis board. Team members can add strengths, weaknesses, opportunities, and threats from their own devices, and all changes sync live.</h2>
+
+<nav class="pagenav">
+  <a href="/" class="active">SWOT Board</a>
+  <a href="/visioning1">Visioning Workshop 1</a>
+</nav>
 
 <header>
   <div class="titleblock">
@@ -321,13 +346,15 @@
 <script>
 let dirtySince = 0;
 
+const BOARD_ID = 'swot';
+
 async function loadBoard(){
-  const res = await fetch('/api/board');
+  const res = await fetch(`/api/board/${BOARD_ID}`);
   return res.json();
 }
 
 async function addItem(key, text, who){
-  const res = await fetch('/api/board/item', {
+  const res = await fetch(`/api/board/${BOARD_ID}/item`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ key, text, who })
@@ -336,12 +363,12 @@ async function addItem(key, text, who){
 }
 
 async function deleteItem(key, id){
-  const res = await fetch(`/api/board/item/${key}/${id}`, { method: 'DELETE' });
+  const res = await fetch(`/api/board/${BOARD_ID}/item/${key}/${id}`, { method: 'DELETE' });
   return res.json();
 }
 
 async function clearBoard(){
-  const res = await fetch('/api/board/clear', { method: 'POST' });
+  const res = await fetch(`/api/board/${BOARD_ID}/clear`, { method: 'POST' });
   return res.json();
 }
 

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visioning Workshop 1 — The Future of IT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#20241f;
+    --paper:#f6f4ee;
+    --card:#ffffff;
+    --line:#dedad0;
+    --muted:#75786f;
+
+    --horizon-bg:#fdf3d6; --horizon-line:#e8c34a; --horizon-text:#6b4e05;
+    --expect-bg:#e2f5ee; --expect-line:#5cbf9e; --expect-text:#0b4a37;
+    --tech-bg:#efe9fb; --tech-line:#a98fe0; --tech-text:#43267c;
+    --disappear-bg:#fbe7e7; --disappear-line:#e98a8a; --disappear-text:#7a1f1f;
+    --skills-bg:#e5f0fb; --skills-line:#7fb2e6; --skills-text:#123b66;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .pagenav{
+    max-width:1200px;
+    margin:0 auto;
+    padding:1rem 2rem 0;
+    display:flex;
+    gap:16px;
+    font-size:13px;
+  }
+  @media (max-width:720px){.pagenav{padding:1rem 1.25rem 0;}}
+  .pagenav a{
+    color:var(--muted);
+    text-decoration:none;
+    padding-bottom:2px;
+  }
+  .pagenav a.active{
+    color:var(--ink);
+    font-weight:600;
+    border-bottom:2px solid var(--ink);
+  }
+  .pagenav a:hover{color:var(--ink);}
+  header{
+    padding:2rem 2rem 1.25rem;
+    max-width:1200px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .titleblock{flex:1; min-width:240px;}
+  .eyebrow{
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#2f9e7a;
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,4vw,42px);
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  .intro{
+    color:var(--muted);
+    font-size:15px;
+    max-width:640px;
+    line-height:1.5;
+  }
+  .intro strong{color:var(--ink);}
+  .sub{
+    color:var(--muted);
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:#5DCAA5;
+    display:inline-block;
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .joincard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .joincard #qr{
+    width:104px; height:104px;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff;
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .joincard .jc-text{max-width:170px;}
+  .joincard .jc-label{
+    font-size:13px;
+    font-weight:600;
+    margin:0 0 3px;
+  }
+  .joincard .jc-url{
+    font-size:12px;
+    color:var(--muted);
+    word-break:break-all;
+    margin:0;
+  }
+  .namebar{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 2rem 1.5rem;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .namebar label{font-size:14px; color:var(--muted);}
+  .namebar input{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+    width:200px;
+  }
+  .namebar input:focus{outline:2px solid #85b7eb; outline-offset:1px;}
+  main{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 2rem 3rem;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+  @media (max-width:1099px) and (min-width:721px){
+    main{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:720px){
+    main{grid-template-columns:1fr;}
+    header{padding:1.5rem 1.25rem .75rem;}
+    .namebar{padding:0 1.25rem 1.25rem;}
+    main{padding:0 1.25rem 2rem;}
+  }
+  .quad{
+    border-radius:14px;
+    padding:1.5rem;
+    display:flex;
+    flex-direction:column;
+    min-height:260px;
+  }
+  .quad-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .quad-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+  }
+  .quad-count{
+    font-size:13px;
+    font-weight:500;
+    opacity:.65;
+  }
+  .quad-question{
+    font-size:13px;
+    opacity:.7;
+    margin:-8px 0 14px;
+  }
+  .items{
+    list-style:none;
+    margin:0 0 12px;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    flex:1;
+  }
+  .item{
+    background:var(--card);
+    border-radius:10px;
+    padding:11px 13px;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-size:16px;
+    line-height:1.45;
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .item .txt{flex:1; word-break:break-word;}
+  .item .who{
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:2px;
+    font-weight:500;
+  }
+  .item button{
+    background:none;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    padding:2px 4px;
+    border-radius:4px;
+    flex-shrink:0;
+  }
+  .item button:hover{background:rgba(0,0,0,.06);}
+  .empty{
+    font-size:14px;
+    color:var(--muted);
+    font-style:italic;
+    padding:6px 2px;
+  }
+  form.add{
+    display:flex;
+    gap:8px;
+  }
+  form.add input{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    padding:10px 12px;
+    border-radius:9px;
+    border:1px solid rgba(0,0,0,.12);
+    background:rgba(255,255,255,.7);
+    color:var(--ink);
+  }
+  form.add input:focus{outline:2px solid rgba(0,0,0,.25); outline-offset:1px;}
+  form.add button{
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:14px;
+    padding:0 16px;
+    border-radius:9px;
+    border:1px solid rgba(0,0,0,.15);
+    background:rgba(255,255,255,.85);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  form.add button:hover{background:#fff;}
+
+  .quad.horizon{background:var(--horizon-bg); border:1px solid var(--horizon-line);}
+  .quad.horizon .quad-title,.quad.horizon .txt{color:var(--horizon-text);}
+  .quad.expect{background:var(--expect-bg); border:1px solid var(--expect-line);}
+  .quad.expect .quad-title,.quad.expect .txt{color:var(--expect-text);}
+  .quad.tech{background:var(--tech-bg); border:1px solid var(--tech-line);}
+  .quad.tech .quad-title,.quad.tech .txt{color:var(--tech-text);}
+  .quad.disappear{background:var(--disappear-bg); border:1px solid var(--disappear-line);}
+  .quad.disappear .quad-title,.quad.disappear .txt{color:var(--disappear-text);}
+  .quad.skills{background:var(--skills-bg); border:1px solid var(--skills-line);}
+  .quad.skills .quad-title,.quad.skills .txt{color:var(--skills-text);}
+
+  footer{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 2rem 2.5rem;
+    display:flex;
+    justify-content:flex-end;
+  }
+  @media (max-width:720px){footer{padding:0 1.25rem 2rem;}}
+  footer button{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    color:var(--muted);
+    background:none;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 14px;
+    cursor:pointer;
+  }
+  footer button:hover{background:rgba(0,0,0,.04);}
+  .sr-only{
+    position:absolute; width:1px; height:1px;
+    padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Live shared visioning board for The Future of IT workshop. Team members can add ideas about IT's future direction from their own devices, and all changes sync live.</h2>
+
+<nav class="pagenav">
+  <a href="/">SWOT Board</a>
+  <a href="/visioning1" class="active">Visioning Workshop 1</a>
+</nav>
+
+<header>
+  <div class="titleblock">
+    <p class="eyebrow">Visioning Workshop 1</p>
+    <h1>The Future of IT</h1>
+    <p class="intro"><strong>Imagine Packages IT in 2030.</strong> Don't think about today's constraints — think ideally!</p>
+    <div class="sub"><span class="dot" aria-hidden="true"></span>Live &middot; scan the code or use this link on any device</div>
+  </div>
+  <div class="joincard">
+    <div id="qr"></div>
+    <div class="jc-text">
+      <p class="jc-label">Scan to join</p>
+      <p class="jc-url" id="jc-url"></p>
+    </div>
+  </div>
+</header>
+
+<div class="namebar">
+  <label for="name-input">Your name (optional)</label>
+  <input id="name-input" type="text" placeholder="e.g. Priya" maxlength="24" />
+</div>
+
+<main id="board">
+  <div class="quad horizon" data-key="horizon">
+    <div class="quad-head"><span class="quad-title">3&ndash;5 Year Horizon</span><span class="quad-count">0</span></div>
+    <p class="quad-question">Where should IT be in 3&ndash;5 years?</p>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add an idea..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+
+  <div class="quad expect" data-key="expect">
+    <div class="quad-head"><span class="quad-title">Business Expectations</span><span class="quad-count">0</span></div>
+    <p class="quad-question">What should the business expect from IT?</p>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add an idea..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+
+  <div class="quad tech" data-key="tech">
+    <div class="quad-head"><span class="quad-title">Technology Adoption</span><span class="quad-count">0</span></div>
+    <p class="quad-question">What technologies should we adopt?</p>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add an idea..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+
+  <div class="quad disappear" data-key="disappear">
+    <div class="quad-head"><span class="quad-title">What to Retire</span><span class="quad-count">0</span></div>
+    <p class="quad-question">What should disappear completely?</p>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add an idea..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+
+  <div class="quad skills" data-key="skills">
+    <div class="quad-head"><span class="quad-title">Future Skills</span><span class="quad-count">0</span></div>
+    <p class="quad-question">What skills will IT need?</p>
+    <ul class="items"></ul>
+    <form class="add"><input type="text" placeholder="Add an idea..." maxlength="140" /><button type="submit">Add</button></form>
+  </div>
+</main>
+
+<footer>
+  <button id="clear-btn">Clear entire board</button>
+</footer>
+
+<script>
+const BOARD_ID = 'visioning1';
+let dirtySince = 0;
+
+async function loadBoard(){
+  const res = await fetch(`/api/board/${BOARD_ID}`);
+  return res.json();
+}
+
+async function addItem(key, text, who){
+  const res = await fetch(`/api/board/${BOARD_ID}/item`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key, text, who })
+  });
+  return res.json();
+}
+
+async function deleteItem(key, id){
+  const res = await fetch(`/api/board/${BOARD_ID}/item/${key}/${id}`, { method: 'DELETE' });
+  return res.json();
+}
+
+async function clearBoard(){
+  const res = await fetch(`/api/board/${BOARD_ID}/clear`, { method: 'POST' });
+  return res.json();
+}
+
+function render(state){
+  document.querySelectorAll('.quad').forEach(quad => {
+    const key = quad.dataset.key;
+    const list = quad.querySelector('.items');
+    const countEl = quad.querySelector('.quad-count');
+    const items = state[key] || [];
+    countEl.textContent = items.length;
+    list.innerHTML = '';
+    if(items.length === 0){
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.textContent = 'Nothing yet';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'item';
+      const txt = document.createElement('div');
+      txt.className = 'txt';
+      txt.textContent = item.text;
+      if(item.who){
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = item.who;
+        txt.appendChild(who);
+      }
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.setAttribute('aria-label', 'Remove item');
+      del.onclick = async () => {
+        const fresh = await deleteItem(key, item.id);
+        render(fresh);
+      };
+      li.appendChild(txt);
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  });
+}
+
+async function refresh(){
+  if(Date.now() - dirtySince < 1200) return;
+  try{
+    const state = await loadBoard();
+    render(state);
+  }catch(e){
+    console.error('Refresh failed', e);
+  }
+}
+
+document.querySelectorAll('.quad').forEach(quad => {
+  const key = quad.dataset.key;
+  const form = quad.querySelector('form.add');
+  const input = form.querySelector('input');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if(!val) return;
+    input.value = '';
+    dirtySince = Date.now();
+    const who = document.getElementById('name-input').value.trim();
+    try{
+      const fresh = await addItem(key, val, who);
+      render(fresh);
+    }catch(err){
+      console.error('Add failed', err);
+    }
+    input.focus();
+  });
+});
+
+document.getElementById('clear-btn').addEventListener('click', async () => {
+  if(!confirm('Clear every item from the board for everyone?')) return;
+  dirtySince = Date.now();
+  const fresh = await clearBoard();
+  render(fresh);
+});
+
+function initQR(){
+  const url = window.location.href;
+  document.getElementById('jc-url').textContent = url;
+  try{
+    new QRCode(document.getElementById('qr'), {
+      text: url,
+      width: 96,
+      height: 96,
+      colorDark: '#20241f',
+      colorLight: '#ffffff'
+    });
+  }catch(e){
+    console.error('QR generation failed', e);
+  }
+}
+initQR();
+refresh();
+setInterval(refresh, 2000);
+</script>
+
+</body>
+</html>

@@ -6,35 +6,59 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data.json');
 
-const EMPTY_BOARD = { s: [], w: [], o: [], t: [] };
+// Each board has its own id and its own set of valid quadrant/category keys.
+const BOARD_SCHEMAS = {
+  swot: ['s', 'w', 'o', 't'],
+  visioning1: ['horizon', 'expect', 'tech', 'disappear', 'skills']
+};
 
-function loadBoard() {
+function emptyBoard(boardId) {
+  return Object.fromEntries(BOARD_SCHEMAS[boardId].map(key => [key, []]));
+}
+
+function loadBoards() {
+  let boards;
   try {
-    const raw = fs.readFileSync(DATA_FILE, 'utf8');
-    return JSON.parse(raw);
+    boards = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
   } catch (e) {
-    return structuredClone(EMPTY_BOARD);
+    boards = {};
   }
+  for (const boardId of Object.keys(BOARD_SCHEMAS)) {
+    if (!boards[boardId]) boards[boardId] = emptyBoard(boardId);
+  }
+  return boards;
 }
 
-function saveBoard(board) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(board), 'utf8');
+function saveBoards() {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(boards), 'utf8');
 }
 
-let board = loadBoard();
+let boards = loadBoards();
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Get the current board state
-app.get('/api/board', (req, res) => {
-  res.json(board);
+app.get('/visioning1', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'visioning1.html'));
 });
 
-// Add an item to a quadrant: { key: 's'|'w'|'o'|'t', text, who }
-app.post('/api/board/item', (req, res) => {
+function requireBoard(req, res, next) {
+  if (!BOARD_SCHEMAS[req.params.boardId]) {
+    return res.status(404).json({ error: 'Unknown board' });
+  }
+  next();
+}
+
+// Get the current state of a board
+app.get('/api/board/:boardId', requireBoard, (req, res) => {
+  res.json(boards[req.params.boardId]);
+});
+
+// Add an item to a quadrant/category: { key, text, who }
+app.post('/api/board/:boardId/item', requireBoard, (req, res) => {
+  const { boardId } = req.params;
   const { key, text, who } = req.body || {};
-  if (!['s', 'w', 'o', 't'].includes(key) || typeof text !== 'string' || !text.trim()) {
+  if (!BOARD_SCHEMAS[boardId].includes(key) || typeof text !== 'string' || !text.trim()) {
     return res.status(400).json({ error: 'Invalid item' });
   }
   const item = {
@@ -42,28 +66,29 @@ app.post('/api/board/item', (req, res) => {
     text: text.trim().slice(0, 140),
     who: (who || '').toString().trim().slice(0, 24)
   };
-  board[key] = board[key] || [];
+  const board = boards[boardId];
   board[key].push(item);
-  saveBoard(board);
+  saveBoards();
   res.json(board);
 });
 
-// Delete an item: DELETE /api/board/item/:key/:id
-app.delete('/api/board/item/:key/:id', (req, res) => {
-  const { key, id } = req.params;
-  if (!['s', 'w', 'o', 't'].includes(key)) {
+// Delete an item: DELETE /api/board/:boardId/item/:key/:id
+app.delete('/api/board/:boardId/item/:key/:id', requireBoard, (req, res) => {
+  const { boardId, key, id } = req.params;
+  if (!BOARD_SCHEMAS[boardId].includes(key)) {
     return res.status(400).json({ error: 'Invalid key' });
   }
-  board[key] = (board[key] || []).filter(i => i.id !== id);
-  saveBoard(board);
+  const board = boards[boardId];
+  board[key] = board[key].filter(i => i.id !== id);
+  saveBoards();
   res.json(board);
 });
 
-// Clear the entire board
-app.post('/api/board/clear', (req, res) => {
-  board = structuredClone(EMPTY_BOARD);
-  saveBoard(board);
-  res.json(board);
+// Clear an entire board
+app.post('/api/board/:boardId/clear', requireBoard, (req, res) => {
+  boards[req.params.boardId] = emptyBoard(req.params.boardId);
+  saveBoards();
+  res.json(boards[req.params.boardId]);
 });
 
 app.listen(PORT, '0.0.0.0', () => {
